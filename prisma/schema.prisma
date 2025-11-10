@@ -1,0 +1,91 @@
+
+generator client {
+   provider = "prisma-client-js"
+  
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+
+model Student {
+
+  id               Int      @id @default(autoincrement())
+  idNumber         String
+  firstName        String
+  middleName       String?
+  lastName         String
+  dateOfBirth      DateTime?
+  gender           String?
+  admissionNumber  String?
+  classId          Int?
+  parentId         Int?
+  ledgerAccountId  Int?
+}
+
+model Parent {
+  id          Int     @id @default(autoincrement())
+  idNumber    String?
+  fullName    String
+  relation    String?
+  phoneNumber String?
+  email       String?
+  address     String?
+  userId      Int?
+}
+
+
+model StudentSubject {
+  id        Int     @id @default(autoincrement())
+  studentId Int
+  subjectId Int
+  classId   Int
+  isNotRevoke Boolean @default(true)
+}
+model Bill {
+  id        Int        @id @default(autoincrement())
+  billNumber String
+  studentId  Int
+  billType   String
+  billingDate DateTime
+  isPaid    Boolean    @default(false)
+  remarks   String?
+  items     BillItem[]
+}
+
+model BillItem {
+  id      Int     @id @default(autoincrement())
+  billId  Int
+  description String
+  amount  Float
+  Bill    Bill    @relation(fields: [billId], references: [id])
+}
+model Teacher {
+  id        Int       @id @default(autoincrement())
+  idNumber  String?
+  fullName  String
+  gender    String?
+  phoneNumber String?
+  email     String?
+  address   String?
+  userId    Int?
+  hireDate  DateTime?
+  subjects  TeacherSubject[]
+  classes   TeacherClass[]
+}
+
+model TeacherSubject {
+  id        Int      @id @default(autoincrement())
+  teacherId Int
+  subjectId Int
+  teacher   Teacher  @relation(fields: [teacherId], references: [id])
+}
+
+model TeacherClass {
+  id        Int      @id @default(autoincrement())
+  teacherId Int
+  classId   Int
+  teacher   Teacher  @relation(fields: [teacherId], references: [id])
+}
